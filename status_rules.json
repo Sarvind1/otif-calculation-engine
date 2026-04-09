@@ -1,0 +1,227 @@
+{
+  "pending_status_rules": {
+    "A. Anti PO Line": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(considered_for_anti_po) == 'Yes')",
+    "B. Compliance Blocked": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(Compliance_Status) in ['Blocked', 'Missing'])",
+    "C. Shipped": "str(Batch_Pickup_Status) == 'Picked'",
+    "D. Master Data Blocker": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(MD_Blocker) != 'No Blocker')",
+    "01. PO Approval Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(final_status) in ['Pending Supervisor Approval', 'Rejected By Supervisor'])",
+    "02. Supplier Confirmation Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(Supplier_Confirmation_VP_Check) == 'Not Available on VP' or str(supplier_confirmation_status) in ['Pending Confirmation', 'Rejected'])",
+    "03. PI Upload Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(VP_PI_Status) == '03. PI Upload Pending')",
+    "04. PI Approval Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(VP_PI_Status) in ['04. PI Approval Pending', '05. PI Rejected'])",
+    "05. PI Payment Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(Line_Payment_Type) == 'PI' and str(PI_Payment_Status) not in ['Pay', 'Paid'])",
+    "06. Packaging Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(Packaging_Status) in ['No', 'Pending'])",
+    "07. Transparency Label Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(Transparency_Check) == 'Yes' and str(Transparency_Pending) == 'Missing')",
+    "08. PRD Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(prd) in ['', None] or pd.isna(prd))",
+    "09. Under Production": "False",
+    "10. PRD Confirmation Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(PRD_Delay_Decision) == 'SM Action Pending')",
+    "11. IM Sign-Off Pending": "False",
+    "12. Ready for Batching Pending": "False",
+    "13. Batch Creation Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(batch_id) in ['', None] or pd.isna(batch_id))",
+    "14. SM Sign-Off Pending": "False",
+    "15. CI Approval Pending": "False",
+    "16. CI Payment Pending": "iff(str(Batch_Pickup_Status) == 'Picked', False, str(Batch_Payment_Type) == 'CI' and str(Batch_Payment_Status) != 'Paid')",
+    "17. QC Schedule Pending": "Batch_QC_Pending == 'Yes'",
+    "18. FFW Booking Missing": "VP_Booking_Status != 'Booked'",
+    "19. Supplier Pickup Date Pending": "Actual_pick_up_date == '' or Actual_pick_up_date == None",
+    "20. Pre Pickup Check": "False",
+    "21. FOB Pickup Pending": "iff(Incoterms2 not in ['FOB', 'DAP', 'DDP'], 'No', iff(Batch_Pickup_Status == 'Picked', 'No', 'Yes'))",
+    "22. Non FOB Pickup Pending": "iff(Batch_Pickup_Status == 'Picked', 'No', 'Yes')",
+    "23. INB Creation Pending": "iff(INB_Number == '' or pd.isna(INB_Number), 'Yes', 'No')",
+    "24. Mark In-Transit Pending": "iff(Status == 'To Be Shipped', 'Yes', 'No')",
+    "25. BL Approval Pending": "iff(INB_Invoice_Submission_Status == 'Submitted', 'No', iff(INB_Payment_Type != 'BL', 'No', 'Yes'))",
+    "26. BL Payment Pending - In Transit": "iff(INB_Payment_Status == \"Paid\" or INB_Payment_Type != \"BL\" or Inbship_substatus == \"Delivered\", \"No\", iff(pd.isna(Actual_Arrival_Date), \"Yes\", \"No\"))",
+    "27. BL Payment Pending - Arrived": "iff(INB_Payment_Status == \"Paid\" or INB_Payment_Type != \"BL\" or Inbship_substatus == \"Delivered\", \"No\", \"Yes\")",
+    "28. Telex Release Pending": "iff(Shipment_Method != \"Ocean\" or Inbship_substatus == \"Delivered\" or Incoterms2 in [\"DDP\", \"DAP\"], \"No\", iff(pd.isna(Actual_Arrival_Date) or Actual_Arrival_Date == \"\", \"Yes\", iff(FFW_Telex_Status == \"Released\", \"No\", \"Yes\")))",
+    "29. Stock Delivery Pending": "iff(Inbship_substatus == 'Delivered', 'No', 'Yes')",
+    "30. Stock Receiving Pending": "iff(Status in ['Received', 'Partially Received'], 'No', 'Yes')",
+    "31. Dispute - PO Closing Pending": "iff(Status in ['Received', 'Partially Received'], 'Yes', 'No')"
+  },
+
+  "sub_status_rules": {
+    "A. Anti PO Line-SS": "iff(Current_Status + '-SS' != 'A. Anti PO Line-SS', 'NA', Current_Status)",
+    "B. Compliance Blocked-SS": "iff(Current_Status + '-SS' != 'B. Compliance Blocked-SS', 'NA', Current_Status)",
+    "C. Shipped-SS": "iff(Current_Status + '-SS' != 'C. Shipped-SS', 'NA', Current_Status)",
+    "D. Master Data Blocker-SS": "iff(Current_Status + '-SS' != 'D. Master Data Blocker-SS', 'NA', Current_Status)",
+    "01. PO Approval Pending-SS": "iff(Current_Status + '-SS' != '01. PO Approval Pending-SS', 'NA', iff(final_status == 'Pending Supervisor Approval', get_sub_status(4), iff(final_status == 'Rejected By Supervisor', get_sub_status(5), None)))",
+    "02. Supplier Confirmation Pending-SS": "iff(Current_Status + '-SS' != '02. Supplier Confirmation Pending-SS', 'NA', iff(Supplier_Confirmation_VP_Check == 'Not Available on VP', get_sub_status(6), iff(supplier_confirmation_status == 'Pending Confirmation', get_sub_status(7), iff(supplier_confirmation_status == 'Rejected', get_sub_status(8), None))))",
+    "03. PI Upload Pending-SS": "iff(Current_Status + '-SS' != '03. PI Upload Pending-SS', 'NA', Current_Status)",
+    "04. PI Approval Pending-SS": "iff(Current_Status + '-SS' != '04. PI Approval Pending-SS', 'NA', VP_PI_Status)",
+    "05. PI Payment Pending-SS": "iff(Current_Status + '-SS' != '05. PI Payment Pending-SS', 'NA', iff(PI_Payment_Status == 'Pay', get_sub_status(12), iff(PI_Payment_Status == 'On Hold', get_sub_status(13), iff(PI_Payment_Status == 'Reject', get_sub_status(14), get_sub_status(15)))))",
+    "06. Packaging Pending-SS": "iff(Current_Status + '-SS' != '06. Packaging Pending-SS', 'NA', Packaging_Standard_Status)",
+    "07. Transparency Label Pending-SS": "iff(Current_Status + '-SS' != '07. Transparency Label Pending-SS', 'NA', iff(Transparency_Pending == 'Missing', get_sub_status(22), get_sub_status(24)))",
+    "08. PRD Pending-SS": "iff(Current_Status + '-SS' != '08. PRD Pending-SS', 'NA', Current_Status)",
+    "09. Under Production-SS": "iff(Current_Status + '-SS' != '09. Under Production-SS', 'NA', Current_Status)",
+    "10. PRD Confirmation Pending-SS": "iff(Current_Status + '-SS' != '10. PRD Confirmation Pending-SS', 'NA', iff(PRD_Delay_Decision == 'No Delay', get_sub_status(26), iff(PRD_Delay_Decision == 'Agreed', get_sub_status(27), get_sub_status(28))))",
+    "11. IM Sign-Off Pending-SS": "iff(Current_Status + '-SS' != '11. IM Sign-Off Pending-SS', 'NA', iff(PRD_Delay_Decision == 'Agreed', get_sub_status(30), get_sub_status(31)))",
+    "12. Ready for Batching Pending-SS": "iff(Current_Status + '-SS' != '12. Ready for Batching Pending-SS', 'NA', Current_Status)",
+    "13. Batch Creation Pending-SS": "iff(Current_Status + '-SS' != '13. Batch Creation Pending-SS', 'NA', iff(L2_G2 == 'Completed', get_sub_status(35), get_sub_status(36)))",
+    "14. SM Sign-Off Pending-SS": "iff(Current_Status + '-SS' != '14. SM Sign-Off Pending-SS', 'NA', Current_Status)",
+    "15. CI Approval Pending-SS": "iff(Current_Status + '-SS' != '15. CI Approval Pending-SS', 'NA', Current_Status)",
+    "16. CI Payment Pending-SS": "iff(Current_Status + '-SS' != '16. CI Payment Pending-SS', 'NA', iff(Batch_Payment_Approval_Status == 'Pay', get_sub_status(41), iff(Batch_Payment_Approval_Status == 'On Hold', get_sub_status(42), iff(Batch_Payment_Approval_Status == 'Reject', get_sub_status(43), get_sub_status(44)))))",
+    "17. QC Schedule Pending-SS": "iff(Current_Status + '-SS' != '17. QC Schedule Pending-SS', 'NA', iff(L2_QC == 'Completed', get_sub_status(45), get_sub_status(46)))",
+    "18. FFW Booking Missing-SS": "iff(Current_Status + '-SS' != '18. FFW Booking Missing-SS', 'NA', Current_Status)",
+    "19. Supplier Pickup Date Pending-SS": "iff(Current_Status + '-SS' != '19. Supplier Pickup Date Pending-SS', 'NA', iff(L2_Pickup == 'Completed', iff(L2_SPD == 'Completed', iff(L2_Compliance == 'Approved', get_sub_status(48), get_sub_status(51)), get_sub_status(49)), get_sub_status(50)))",
+    "20. Pre Pickup Check-SS": "iff(Current_Status + '-SS' != '20. Pre Pickup Check-SS', 'NA', iff(L2_Pickup == 'Completed', iff(L2_SPD == 'Completed', get_sub_status(51), get_sub_status(52)), get_sub_status(53)))",
+    "21. FOB Pickup Pending-SS": "iff(Current_Status + '-SS' != '21. FOB Pickup Pending-SS', 'NA', iff(L2_Pickup == 'Completed', iff(L2_SPD == 'Completed', get_sub_status(54), get_sub_status(55)), get_sub_status(56)))",
+    "22. Non FOB Pickup Pending-SS": "iff(Current_Status + '-SS' != '22. Non FOB Pickup Pending-SS', 'NA', iff(L2_Pickup == 'Completed', iff(L2_SPD == 'Completed', get_sub_status(57), get_sub_status(58)), get_sub_status(59)))",
+    "23. INB Creation Pending-SS": "iff(Current_Status + '-SS' != '23. INB Creation Pending-SS', 'NA', iff(Gate_In_Date != '', get_sub_status(60), get_sub_status(61)))",
+    "24. Mark In-Transit Pending-SS": "iff(Current_Status + '-SS' != '24. Mark In-Transit Pending-SS', 'NA', iff(Shipping_Status == 'Shipped', get_sub_status(62), get_sub_status(63)))",
+    "25. BL Approval Pending-SS": "iff(Current_Status + '-SS' != '25. BL Approval Pending-SS', 'NA', iff(Actual_Shipping_Date3 != '', get_sub_status(64), get_sub_status(65)))",
+    "26. BL Payment Pending - In Transit-SS": "iff(Current_Status + '-SS' != '26. BL Payment Pending - In Transit-SS', 'NA', iff(INB_Payment_Approval_Status == 'Pay', get_sub_status(66), iff(INB_Payment_Approval_Status == 'On Hold', get_sub_status(67), iff(INB_Payment_Approval_Status == 'Reject', get_sub_status(68), get_sub_status(69)))))",
+    "27. BL Payment Pending - Arrived-SS": "iff(Current_Status + '-SS' != '27. BL Payment Pending - Arrived-SS', 'NA', iff(INB_Payment_Approval_Status == 'Pay', get_sub_status(70), iff(INB_Payment_Approval_Status == 'On Hold', get_sub_status(71), iff(INB_Payment_Approval_Status == 'Reject', get_sub_status(72), get_sub_status(73)))))",
+    "28. Telex Release Pending-SS": "iff(Current_Status + '-SS' != '28. Telex Release Pending-SS', 'NA', iff(Substatus == 'Delivered', get_sub_status(74), iff(INB == '', get_sub_status(75), iff(FFW_Telex_Status == 'Released', get_sub_status(76), iff(Supplier_Telex_Status == 'Released', get_sub_status(77), iff(SM_Telex_Status == 'Released', get_sub_status(78), iff(Telex_Supplier_Action == 'Supplier Action Required', get_sub_status(79), get_sub_status(80))))))))",
+    "29. Stock Delivery Pending-SS": "iff(Current_Status + '-SS' != '29. Stock Delivery Pending-SS', 'NA', iff(wh_type == 'Cross Dock', get_sub_status(82), iff(wh_type == 'Stock', get_sub_status(83), get_sub_status(84))))",
+    "30. Stock Receiving Pending-SS": "iff(Current_Status + '-SS' != '30. Stock Receiving Pending-SS', 'NA', iff(wh_type == 'Cross Dock', get_sub_status(83), get_sub_status(84)))",
+    "31. Dispute - PO Closing Pending-SS": "iff(Current_Status + '-SS' != '31. Dispute - PO Closing Pending-SS', 'NA', Current_Status)"
+  },
+
+  "l2_status_rules": {
+    "L2 Telex": "iff(FFW_Telex_Status == 'Released', 'Released', iff(batch_id != '' and shipment_number != '', telex_batch_status, 'Not Released'))",
+    "L2 Final Status": "iff(Current_Status in ['01. PO Approval Pending', '02. Supplier Confirmation Pending'], 'Commercial', iff(Current_Status in ['03. PI Upload Pending', '04. PI Approval Pending', '05. PI Payment Pending', '26. BL Payment Pending - In Transit', '27. BL Payment Pending - Arrived'], 'Finance', iff(Current_Status in ['06. Packaging Pending', '07. Transparency Label Pending'], 'QA', iff(Current_Status in ['08. PRD Pending', '09. PRD Confirmation Pending'], 'Planning', iff(Current_Status in ['11. Batch Creation Pending', '12. CI Payment Pending'], 'SCM', iff(Current_Status in ['13. QC Schedule Pending'], 'QC', iff(Current_Status in ['14. FFW Booking Missing', '15. Supplier Pickup Date Pending', '16. Pre-Pickup Check', '17. FOB Pickup Pending', '18. Non-FOB Pickup Pending'], 'FFW', iff(Current_Status in ['19. INB Creation Pending', '20. Mark In Transit Pending', '21. BL Approval Pending', '24. Telex Release Pending'], 'Logistics', iff(Current_Status in ['25. Stock Delivery Pending', '26. Stock Receiving Pending', '27. PO Closing Pending'], 'WH', 'Unknown')))))))))"
+  },
+
+  "responsibility_rules": {
+    "Final Responsibility": "L2_Final_Status",
+    "Final POC": "iff(Final_Responsibility in ['Commercial', 'Planning'], iff(CM != '', CM, 'Unknown'), iff(Final_Responsibility in ['SCM', 'QC', 'FFW', 'Logistics'], iff(SM != '', SM, 'Unknown'), iff(Final_Responsibility in ['Finance', 'QA', 'WH'], 'Team Lead', 'Unknown')))",
+    "Final Team": "iff(Final_Responsibility == 'Commercial', 'Commercial', iff(Final_Responsibility == 'Finance', 'Finance', iff(Final_Responsibility == 'QA', 'QA', iff(Final_Responsibility == 'Planning', 'Planning', iff(Final_Responsibility == 'SCM', 'Supply Chain', iff(Final_Responsibility == 'QC', 'Quality Control', iff(Final_Responsibility == 'FFW', 'Freight Forwarding', iff(Final_Responsibility == 'Logistics', 'Logistics', iff(Final_Responsibility == 'WH', 'Warehouse', 'Unknown')))))))))"
+  },
+
+  "derived_fields": {
+    "Sub Status": "Current_Status"
+  },
+
+  "field_mappings": {
+    "Actual_pick_up_date": "Actual pick-up date",
+    "Actual_Shipping_Date3": "Actual Shipping Date3",
+    "Supplier_Telex_Status": "Supplier Telex Status",
+    "SM_Telex_Status": "SM Telex Status",
+    "Telex_Supplier_Action": "Telex Supplier Action",
+    "telex_batch_status": "Batch Telex",
+    "batch_id": "Batch ID",
+    "shipment_number": "INB#",
+    "INB_Invoice_Submission_Status": "INB Invoice Submission Status",
+    "INB_Payment_Status": "INB Payment Status",
+    "Actual_Arrival_Date": "Actual Arrival Date",
+    "Shipment_Method": "Shipment Method",
+    "Incoterms2": "Incoterms2",
+    "Substatus": "Substatus",
+    "Inbship_substatus": "Substatus",
+    "Compliance_Status": "Compliance Status",
+    "Reporting_Status_Lookup": "Reporting_Status_Lookup",
+    "Accountable_Lookup": "Accountable_Lookup",
+    "Responsible_Lookup": "Responsible_Lookup",
+    "Status_Number_Lookup": "Status_Number_Lookup"
+  },
+
+  "sub_status_rules": {
+    "A. Anti PO Line-SS": "iff(Current_Status == 'A. Anti PO Line', Current_Status, 'NA')",
+    "B. Compliance Blocked-SS": "iff(Current_Status == 'B. Compliance Blocked', Current_Status, 'NA')",
+    "C. Shipped-SS": "iff(Current_Status == 'C. Shipped', Current_Status, 'NA')",
+    "D. Master Data Blocker-SS": "iff(Current_Status == 'D. Master Data Blocker', Current_Status, 'NA')",
+
+    "01. PO Approval Pending-SS": "iff(Current_Status == '01. PO Approval Pending', iff(str(final_status) == 'Pending Supervisor Approval', get_sub_status(4), iff(str(final_status) == 'Rejected By Supervisor', get_sub_status(5), 'NA')), 'NA')",
+
+    "02. Supplier Confirmation Pending-SS": "iff(Current_Status == '02. Supplier Confirmation Pending', iff(str(Supplier_Confirmation_VP_Check) == 'Not Available on VP', get_sub_status(6), iff(str(supplier_confirmation_status) == 'Confirmed', get_sub_status(7), get_sub_status(8))), 'NA')",
+
+    "03. PI Upload Pending-SS": "iff(Current_Status == '03. PI Upload Pending', Current_Status, 'NA')",
+
+    "04. PI Approval Pending-SS": "iff(Current_Status == '04. PI Approval Pending', str(VP_PI_Status), 'NA')",
+
+    "05. PI Payment Pending-SS": "iff(Current_Status == '05. PI Payment Pending', iff(str(PI_Payment_Status) == 'Pay', get_sub_status(12), iff(str(PI_Payment_Status) == 'On Hold', get_sub_status(13), iff(str(PI_Payment_Status) == 'Reject', get_sub_status(14), get_sub_status(15)))), 'NA')",
+
+    "06. Packaging Pending-SS": "iff(Current_Status == '06. Packaging Pending', packaging_status_lookup(po_razin), 'NA')",
+
+    "07. Transparency Label Pending-SS": "iff(Current_Status == '07. Transparency Label Pending', iff(str(Transparency_Pending) == 'Missing', get_sub_status(22), get_sub_status(24)), 'NA')",
+
+    "08. PRD Pending-SS": "iff(Current_Status == '08. PRD Pending', Current_Status, 'NA')",
+
+    "09. Under Production-SS": "iff(Current_Status == '09. Under Production', iff(str(PRD_Delay_Decision) == 'No Delay', get_sub_status(26), iff(str(PRD_Delay_Decision) == 'SM Action Pending', get_sub_status(27), get_sub_status(28))), 'NA')",
+
+    "10. PRD Confirmation Pending-SS": "iff(Current_Status == '10. PRD Confirmation Pending', iff(str(prd_reconfirmation) != 'Yes', get_sub_status(30), get_sub_status(31)), 'NA')",
+
+    "11. IM Sign-Off Pending-SS": "iff(Current_Status == '11. IM Sign-Off Pending', iff(str(Batch_Compliance) != 'Approved', get_sub_status(32), iff(str(MD_Blocker) == 'Ready to IM Sign-off', get_sub_status(33), get_sub_status(34))), 'NA')",
+
+    "12. Ready for Batching Pending-SS": "iff(Current_Status == '12. Ready for Batching Pending', Current_Status, 'NA')",
+
+    "13. Batch Creation Pending-SS": "iff(Current_Status == '13. Batch Creation Pending', iff(str(wh_type) == 'AMZ', get_sub_status(35), get_sub_status(36)), 'NA')",
+
+    "14. SM Sign-Off Pending-SS": "iff(Current_Status == '14. SM Sign-Off Pending', str(Batch_Sign_Off), 'NA')",
+
+    "15. CI Approval Pending-SS": "iff(Current_Status == '15. CI Approval Pending', Current_Status, 'NA')",
+
+    "16. CI Payment Pending-SS": "iff(Current_Status == '16. CI Payment Pending', iff(str(Batch_Payment_Approval_Status) == 'Pay', get_sub_status(41), iff(str(Batch_Payment_Approval_Status) == 'On Hold', get_sub_status(42), iff(str(Batch_Payment_Approval_Status) == 'Reject', get_sub_status(43), get_sub_status(44)))), 'NA')",
+
+    "17. QC Schedule Pending-SS": "iff(Current_Status == '17. QC Schedule Pending', iff(str(Max_QC_Date) == 'Not Scheduled', get_sub_status(45), get_sub_status(46)), 'NA')",
+
+    "18. FFW Booking Missing-SS": "iff(Current_Status == '18. FFW Booking Missing', Current_Status, 'NA')",
+
+    "19. Supplier Pickup Date Pending-SS": "iff(Current_Status == '19. Supplier Pickup Date Pending', spd_status_lookup(), 'NA')",
+
+    "20. Pre Pickup Check-SS": "iff(Current_Status == '20. Pre Pickup Check', iff(str(Batch_QC_Pending) == 'Yes', get_sub_status(51), iff(str(L2_QC) == 'Failed', get_sub_status(52), get_sub_status(53))), 'NA')",
+
+    "21. FOB Pickup Pending-SS": "iff(Current_Status == '21. FOB Pickup Pending', fob_pickup_status_lookup(), 'NA')",
+
+    "22. Non FOB Pickup Pending-SS": "iff(Current_Status == '22. Non FOB Pickup Pending', iff(str(Actual_pick_up_date) != '', get_sub_status(57), iff(str(L2_Pickup) == 'No Blocker', get_sub_status(58), get_sub_status(59))), 'NA')",
+
+    "23. INB Creation Pending-SS": "iff(Current_Status == '23. INB Creation Pending', iff(str(Gate_In_Date) == '', get_sub_status(60), get_sub_status(61)), 'NA')",
+
+    "24. Mark In-Transit Pending-SS": "iff(Current_Status == '24. Mark In-Transit Pending', iff(str(Shipping_Status) == 'Not Shipped', get_sub_status(62), get_sub_status(63)), 'NA')",
+
+    "25. BL Approval Pending-SS": "iff(Current_Status == '25. BL Approval Pending', bl_approval_status_lookup(), 'NA')",
+
+    "26. BL Payment Pending - In Transit-SS": "iff(Current_Status == '26. BL Payment Pending - In Transit', bl_payment_in_transit_lookup(), 'NA')",
+
+    "27. BL Payment Pending - Arrived-SS": "iff(Current_Status == '27. BL Payment Pending - Arrived', bl_payment_arrived_lookup(), 'NA')",
+
+    "28. Telex Release Pending-SS": "iff(Current_Status == '28. Telex Release Pending', telex_release_status_lookup(), 'NA')",
+
+    "29. Stock Delivery Pending-SS": "iff(Current_Status == '29. Stock Delivery Pending', iff(str(wh_type) == 'AMZ', get_sub_status(81), get_sub_status(82)), 'NA')",
+
+    "30. Stock Receiving Pending-SS": "iff(Current_Status == '30. Stock Receiving Pending', iff(str(Status) in ['Received', 'Partially Received'], get_sub_status(84), iff(str(Actual_Delivery_Date) != '', get_sub_status(85), get_sub_status(86))), 'NA')",
+
+    "31. Dispute - PO Closing Pending-SS": "iff(Current_Status == '31. Dispute - PO Closing Pending', Current_Status, 'NA')"
+  },
+
+  "derived_fields": {
+    "Reporting Status": "Reporting_Status_Lookup",
+    "Status #": "Status_Number_Lookup"
+  },
+
+  "status_hierarchy": [
+    "31. Dispute - PO Closing Pending",
+    "A. Anti PO Line",
+    "B. Compliance Blocked",
+    "C. Shipped",
+    "D. Master Data Blocker",
+    "01. PO Approval Pending",
+    "02. Supplier Confirmation Pending",
+    "03. PI Upload Pending",
+    "04. PI Approval Pending",
+    "05. PI Payment Pending",
+    "06. Packaging Pending",
+    "07. Transparency Label Pending",
+    "08. PRD Pending",
+    "09. Under Production",
+    "10. PRD Confirmation Pending",
+    "11. IM Sign-Off Pending",
+    "12. Ready for Batching Pending",
+    "13. Batch Creation Pending",
+    "14. SM Sign-Off Pending",
+    "15. CI Approval Pending",
+    "16. CI Payment Pending",
+    "17. QC Schedule Pending",
+    "18. FFW Booking Missing",
+    "19. Supplier Pickup Date Pending",
+    "20. Pre Pickup Check",
+    "21. FOB Pickup Pending",
+    "22. Non FOB Pickup Pending",
+    "23. INB Creation Pending",
+    "24. Mark In-Transit Pending",
+    "25. BL Approval Pending",
+    "26. BL Payment Pending - In Transit",
+    "27. BL Payment Pending - Arrived",
+    "28. Telex Release Pending",
+    "29. Stock Delivery Pending",
+    "30. Stock Receiving Pending"
+  ]
+}
