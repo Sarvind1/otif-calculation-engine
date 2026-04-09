@@ -1,90 +1,75 @@
-# OTIF Calculation Engine
+# OTIF Stage Calculation Engine
 
-A data pipeline that consolidates purchase order, invoice, payment, compliance, and shipment data from multiple sources to calculate On-Time-In-Full (OTIF) status for supply chain optimization.
+A high-performance data pipeline for calculating On-Time In-Full (OTIF) status across supply chain operations. Ingests purchase orders, shipments, payment data, and compliance information from multiple sources, applies complex business logic, and outputs comprehensive delivery and status metrics.
 
 ## Features
 
-- **Multi-source data ingestion**: Fetches data from Redshift database tables and Excel mapping files
-- **Data normalization**: Standardizes and cleanses data across multiple sources
-- **Complex status computation**: Calculates OTIF stages based on payment, shipping, compliance, and QC statuses
-- **Modular architecture**: Separated concerns for data fetching, formatting, transformation, and status calculation
-- **Debug mode**: Built-in logging for pipeline visibility and troubleshooting
+- **Multi-source Data Integration**: Consolidates data from Redshift database tables and Excel mapping files
+- **Modular Pipeline Architecture**: Separated concerns for fetching, formatting, transforming, and computing statuses
+- **Complex Status Calculations**: Evaluates payment status, shipping status, compliance status, QC checks, and delivery timeliness
+- **Dynamic Rule Engine**: Expression evaluator with custom functions for flexible TAT calculations and status determination
+- **Debug Mode**: Detailed logging and performance tracking at each pipeline stage
+- **Efficient Data Processing**: Handles large datasets with optimized DataFrame operations
 
 ## Tech Stack
 
 - **Python 3.7+**
-- **pandas**: Data manipulation and aggregation
-- **numpy**: Numerical operations
-- **psycopg2**: Redshift database connectivity
+- **pandas**: Data manipulation and analysis
+- **NumPy**: Numerical operations
+- **redshift-connector**: Redshift database integration
 
 ## Setup
 
-1. **Clone the repository**:
+1. Clone the repository:
    ```bash
-   git clone https://github.com/your-org/otif-calculation-engine.git
-   cd otif-calculation-engine
+   git clone https://github.com/your-org/otif-engine.git
+   cd otif-engine
    ```
 
-2. **Create a virtual environment**:
+2. Create a virtual environment:
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
    ```
 
-3. **Install dependencies**:
+3. Install dependencies:
    ```bash
-   pip install pandas numpy psycopg2-binary
+   pip install pandas numpy redshift-connector
    ```
 
-4. **Configure database credentials**:
-   Set environment variables for Redshift connection or update your data ingestion layer.
+4. Configure your database credentials in the appropriate config files (see `Testing Setup/ingestion_tables_multithreading.py` for connection parameters).
 
 ## Usage
 
 ```python
+from src.data_fetcher import fetch_all_data
+from src.data_formatter import format_data
+from src.data_transformers import transform_data
+from src.status_computation import compute_statuses
 from main import main
-from src.data_fetcher import fetch_data_from_redshift
 
-# Load data from Redshift and Excel files
-dfs_tables = {
-    'po_data': po_df,
-    'batch_data': batch_df,
-    # ... other required tables
-}
-
-dfs_excels = {
-    'status_mapping': status_mapping_df,
-    'payment_terms_mapping': payment_terms_df,
-    # ... other required mappings
-}
-
-# Calculate OTIF statuses
-result_df = main(dfs_tables=dfs_tables, dfs_excels=dfs_excels, debug=True)
+# Run the complete OTIF pipeline
+result_df = main(dfs_tables=tables_dict, dfs_excels=excels_dict, debug=True)
 ```
 
-## Pipeline Stages
-
-1. **Data Fetching**: Consolidates data from multiple database tables and mappings
-2. **Data Formatting**: Standardizes column names, data types, and missing values
-3. **Data Transformation**: Applies business logic to derive intermediate fields (payment status, shipping status, compliance checks)
-4. **Status Computation**: Evaluates complex rules to compute final OTIF stage
+The pipeline processes data through four stages:
+1. **Data Fetching**: Consolidates tables and Excel mappings
+2. **Data Formatting**: Standardizes column names and data types
+3. **Data Transformation**: Applies business logic for payment, QC, shipping, compliance
+4. **Status Computation**: Evaluates dynamic expressions and computes final OTIF status
 
 ## Project Structure
 
-```
-├── main.py                    # Entry point orchestrating the pipeline
-├── src/
-│   ├── data_fetcher.py       # Data extraction and consolidation
-│   ├── data_formatter.py     # Data standardization
-│   ├── data_transformers.py  # Business logic transformations
-│   ├── status_computation.py # OTIF status calculation
-│   └── utils/
-│       └── expression_evaluator.py  # Dynamic expression evaluation for rules
-├── configs/
-│   └── status_rules.json     # OTIF status calculation rules
-└── Testing Setup/            # Sample data and test scripts
-```
+- `main.py` - Main orchestration pipeline
+- `src/` - Core pipeline modules
+  - `data_fetcher.py` - Data extraction and consolidation
+  - `data_formatter.py` - Data standardization
+  - `data_transformers.py` - Business logic and calculations
+  - `status_computation.py` - Status determination engine
+  - `utils/expression_evaluator.py` - Dynamic expression evaluation
+- `Testing Setup/` - Data ingestion scripts and sample test data
+- `configs/` - Configuration files (status rules, mappings)
 
-## License
+## Development
 
-Internal use only.
+For development practices and architectural decisions, see `development_practices.md` and `project_brain.md`.
